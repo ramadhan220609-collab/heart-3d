@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Love Heart Premium</title>
+
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:black;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* canvas full background */
+canvas{
+  position:absolute;
+  top:0;
+  left:0;
+}
+
+/* hati */
+.heart {
+  width: 140px;
+  height: 140px;
+  background: red;
+  position: relative;
+  transform: rotate(-45deg);
+  animation: beat 0.8s infinite;
+  box-shadow: 0 0 60px red;
+  z-index: 10;
+}
+
+.heart::before,
+.heart::after {
+  content: "";
+  width: 140px;
+  height: 140px;
+  background: red;
+  border-radius: 50%;
+  position: absolute;
+}
+
+.heart::before { top: -70px; left: 0; }
+.heart::after { left: 70px; top: 0; }
+
+@keyframes beat {
+  0%,100% { transform: rotate(-45deg) scale(1); }
+  50% { transform: rotate(-45deg) scale(1.35); }
+}
+
+/* teks love jatuh */
+.fall {
+  position:absolute;
+  color:red;
+  font-size:14px;
+  animation: fall linear forwards;
+  white-space:nowrap;
+  pointer-events:none;
+}
+
+@keyframes fall {
+  from { transform: translateY(-50px); opacity:1; }
+  to { transform: translateY(100vh); opacity:0; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="heart"></div>
+
+<script>
+// ===== BACKGROUND BINTANG =====
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let stars = [];
+
+for(let i=0;i<120;i++){
+  stars.push({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    r: Math.random()*2
+  });
+}
+
+function drawStars(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="white";
+
+  for(let s of stars){
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fill();
+
+    s.y += 0.3;
+    if(s.y > canvas.height) s.y = 0;
+  }
+
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+
+// ===== TEKS LOVE JATUH =====
+function createLove(){
+  const el = document.createElement("div");
+  el.className = "fall";
+  el.innerText = "I LOVE YOU ❤️";
+  el.style.left = Math.random()*window.innerWidth + "px";
+  el.style.top = "-20px";
+  el.style.fontSize = (10 + Math.random()*10) + "px";
+  el.style.animationDuration = (3 + Math.random()*3) + "s";
+
+  document.body.appendChild(el);
+
+  setTimeout(()=>el.remove(),6000);
+}
+
+setInterval(createLove, 200);
+
+
+// klik efek tambahan
+document.body.addEventListener("click",()=>{
+  for(let i=0;i<10;i++) createLove();
+});
+</script>
+
+</body>
+</html>
